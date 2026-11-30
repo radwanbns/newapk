@@ -1,0 +1,7 @@
+-keep class libv2ray.** { *; }
+-keep class go.** { *; }
+-dontwarn libv2ray.**
+-dontwarn go.**
+-keep public class com.ontunnel.vpn.MainActivity
+-keep public class com.ontunnel.vpn.VpnTunnelService
+-keepclassmembers class * extends android.app.Service { public <init>(...); }
