@@ -1,0 +1,7 @@
+*.iml
+.gradle
+/local.properties
+/build
+/app/build
+/app/libs/libv2ray.aar
+.idea
