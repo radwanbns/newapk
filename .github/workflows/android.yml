@@ -1,0 +1,42 @@
+name: Android Build
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - name: Create Debug keystore
+        run: |
+          mkdir -p ~/.android
+          [ -s ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore \
+            -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 \
+            -validity 10000 -dname "CN=ON Tunnel VPN,O=ON Tunnel,C=US"
+      - name: Download Xray core
+        run: |
+          mkdir -p app/libs
+          curl -L --fail --retry 3 \
+            "https://github.com/2dust/AndroidLibXrayLite/releases/download/v26.10.31/libv2ray.aar" \
+            -o app/libs/libv2ray.aar
+          test -s app/libs/libv2ray.aar
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build APK
+        run: gradle assembleDebug --no-daemon
+      - name: Collect APKs
+        run: |
+          mkdir -p out
+          cp app/build/outputs/apk/debug/app-universal-debug.apk out/ON-Tunnel-VPN.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ON-Tunnel-VPN
+          path: out/*.apk
